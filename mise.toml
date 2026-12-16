@@ -1,0 +1,2 @@
+[tools]
+rust = { version = "1.100", profile = "default", components = ["rust-analyzer", "rust-src"] }
