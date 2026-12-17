@@ -10,6 +10,8 @@ repository = "https://github.com/EmmanuelDemey/ddi-resources"
 authors = ["Emmanuel Demey"]
 
 [workspace.dependencies]
+anyhow = "1.0.105"
+thiserror = "2.0.21"
 
 [workspace.lints.clippy]
 pedantic = { level = "warn", priority = -1 }

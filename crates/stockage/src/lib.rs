@@ -2,6 +2,8 @@ use std::fmt::{self};
 use std::num::ParseIntError;
 use std::str::FromStr;
 
+use thiserror::Error;
+
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct Urn {
     agency: String,
@@ -25,9 +27,11 @@ impl Urn {
     }
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Error)]
 pub enum ParseUrnError {
+    #[error("format d'URN invalide, attendu urn:ddi:<agency>:<id>:<version>")]
     InvalidFormat,
+    #[error("version invalide")]
     InvalidVersion(ParseIntError),
 }
 
@@ -58,7 +62,7 @@ fn should_return_urn() {
 }
 
 #[test]
-fn should_return_urn_struct() -> Result<(), ParseUrnError> {
+fn should_return_urn_struct() -> anyhow::Result<()> {
     let urn = Urn::from_str("urn:ddi:ddi.resources:1:1")?;
 
     assert_eq!(urn, Urn::new("ddi.resources", "1", 1));
@@ -75,4 +79,13 @@ fn should_throw_invalid_version_exception() {
 fn should_throw_invalid_format_exception() {
     let urn = Urn::from_str("urn:ddi:ddi.resources:1");
     assert!(matches!(urn, Err(ParseUrnError::InvalidFormat)));
+}
+
+#[test]
+fn should_display_invalid_format_message() {
+    let error = Urn::from_str("urn:ddi:x").unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        "format d'URN invalide, attendu urn:ddi:<agency>:<id>:<version>"
+    )
 }
